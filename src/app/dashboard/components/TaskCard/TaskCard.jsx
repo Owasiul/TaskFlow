@@ -1,12 +1,16 @@
 "use client";
 import { Avatar, Button, Card, Checkbox, Chip, Progress } from "@heroui/react";
 import { Calendar, Flag, MoreVertical, Users } from "lucide-react";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
-const TaskCard = ({ task, onCompleteChange }) => {
-  const { description, dueDate, photoURL, priority, tags, title } = task;
-  const [isCompleted, setIsCompleted] = useState(false);
+const TaskCard = ({ job, onCompleteChange }) => {
+  const { description, dueDate, photoURL, priority, tags, title } = job;
+  const [isCompleted, setIsCompleted] = useState(job.status === "done");
   const [isHovered, setIsHovered] = useState(false);
+
+  useEffect(() => {
+    setIsCompleted(job.status === "done");
+  }, [job.status]);
 
   // Priority configuration
   const priorityConfig = {
@@ -38,7 +42,7 @@ const TaskCard = ({ task, onCompleteChange }) => {
   const handleCompleteToggle = (checked) => {
     setIsCompleted(checked);
     if (onCompleteChange) {
-      onCompleteChange(task._id, checked);
+      onCompleteChange(job._id, checked);
     }
   };
 

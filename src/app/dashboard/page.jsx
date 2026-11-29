@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import useUser from "../hook/useUser";
 import SideBar from "./components/SideBar";
@@ -17,6 +17,7 @@ const Dashboard = () => {
   const [isWide, setIsWide] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [activeProjectId, setActiveProjectId] = useState("");
   const [showTagInput, setShowTagInput] = useState(false);
   const [tagInput, setTagInput] = useState("");
   const [imagePreview, setImagePreview] = useState(null);
@@ -24,12 +25,14 @@ const Dashboard = () => {
   const [uploading, setUploading] = useState(false);
   const [profileImageFile, setProfileImageFile] = useState(null);
   const { data: session } = useSession();
+  const queryClient = useQueryClient();
 
   const userID = session?.user?._id;
-  const { data: tasks = [] } = useQuery({
-    queryKey: ["task", userID],
+  const { data: project = [] } = useQuery({
+    queryKey: ["project", userID],
     queryFn: async () => {
-      const response = await fetch(`/api/dashboard/${userID}`);
+      const response = await fetch("/api/project");
+
       if (!response.ok) {
         toast.warning("Something went wrong");
         return [];
@@ -39,11 +42,30 @@ const Dashboard = () => {
     enabled: !!userID,
   });
 
+  const selectedProjectId = project.some(
+    (item) => String(item._id) === activeProjectId,
+  )
+    ? activeProjectId
+    : String(project[0]?._id ?? "");
+
+  const { data: tasks = [] } = useQuery({
+    queryKey: ["tasks", selectedProjectId],
+    queryFn: async () => {
+      const response = await fetch(
+        `/api/tasks?projectId=${encodeURIComponent(selectedProjectId)}`,
+      );
+      if (!response.ok) throw new Error("Failed to fetch tasks");
+      return response.json();
+    },
+    enabled: !!userID && !!selectedProjectId,
+  });
+
   const {
     register,
     handleSubmit,
     setValue,
     watch,
+    reset,
     formState: { errors },
   } = useForm({
     defaultValues: {
@@ -128,19 +150,23 @@ const Dashboard = () => {
     return null;
   }
 
-  // add task
+  // add project
   const handleAddTask = async (data) => {
-    const userID = session?.user?._id;
-    if (!userID) {
+    if (!session?.user?._id) {
       toast.warning("Please login first");
+      return;
+    }
+    if (!selectedProjectId) {
+      toast.warning("Create a project before adding tasks");
+      return;
     }
     const formData = {
       ...data,
       photoURL: cloudinaryUrl ?? null,
-      userID,
+      projectId: selectedProjectId,
+      status: "todo",
     };
-
-    const result = await fetch(`/api/dashboard`, {
+    const result = await fetch(`/api/tasks`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(formData),
@@ -148,11 +174,53 @@ const Dashboard = () => {
 
     const responseData = await result.json();
 
-    console.log("responce is", responseData);
-
     if (result.ok) {
+      await queryClient.invalidateQueries({
+        queryKey: ["tasks", selectedProjectId],
+      });
+      reset({ tags: [] });
+      setImagePreview(null);
+      setCloudinaryUrl(null);
+      setProfileImageFile(null);
+      toast.success("Task created");
       setIsModalOpen(false);
+    } else {
+      toast.error(responseData?.error || "Failed to create task");
     }
+  };
+
+  const handleTaskComplete = async (taskId, isComplete) => {
+    const response = await fetch(`/api/tasks/${taskId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: isComplete ? "done" : "todo" }),
+    });
+
+    if (!response.ok) {
+      toast.error("Failed to update task status");
+    }
+    await queryClient.invalidateQueries({
+      queryKey: ["tasks", selectedProjectId],
+    });
+  };
+
+  const handleCreateProject = async (projectData) => {
+    const response = await fetch("/api/project", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(projectData),
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+      toast.error(result?.error || "Failed to create project");
+      return false;
+    }
+
+    await queryClient.invalidateQueries({ queryKey: ["project", userID] });
+    setActiveProjectId(String(result._id));
+    toast.success("Project created");
+    return true;
   };
 
   return (
@@ -223,12 +291,20 @@ const Dashboard = () => {
             {/* Main Content Area */}
             <div className="lg:col-span-3">
               <DashboardStats tasks={tasks} />
-              <TaskContent session={session} tasks={tasks} />
+              <TaskContent
+                session={session}
+                projects={project}
+                activeProjectId={selectedProjectId}
+                onProjectChange={setActiveProjectId}
+                onCreateProject={handleCreateProject}
+                tasks={tasks}
+                onCompleteChange={handleTaskComplete}
+              />
             </div>
 
             {/* Sidebar */}
             <div className="lg:col-span-1">
-              <DashboardSidebar />
+              <DashboardSidebar projects={project} session={session} />
             </div>
           </div>
         </div>

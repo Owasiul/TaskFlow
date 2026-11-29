@@ -23,7 +23,6 @@ export async function POST(request) {
       password: hashPassword,
       photoURL: body.photoURL,
       isEmailVerified: false,
-      stauts: "active",
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };

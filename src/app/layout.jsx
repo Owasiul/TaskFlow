@@ -4,7 +4,7 @@ import { Providers } from "./providers";
 import Navbar from "./Components/navbar";
 import Footer from "./Components/Footer/Footer";
 import { ToastContainer } from "react-toastify";
-import { getServerSession } from "next-auth";
+import { getServerAuthSession } from "@/app/lib/auth";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,7 +22,7 @@ export const metadata = {
 };
 
 export default async function RootLayout({ children }) {
-  const session = await getServerSession();
+  const session = await getServerAuthSession();
   return (
     <html
       lang="en"

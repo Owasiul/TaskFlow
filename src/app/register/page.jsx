@@ -86,31 +86,36 @@ const Register = () => {
         body: JSON.stringify(formData),
       });
       const resData = await result.json();
-      if (resData.success === false) {
-        toast.error(resData.message);
-      } else {
-        toast.success("Registration successful!");
-        router.push("/dashboard");
+      if (!result.ok || !resData.success) {
+        toast.error(resData.message || "Registration failed");
+        return;
       }
-      console.log("User registered successfully:", resData);
+
+      const signInResult = await signIn("credentials", {
+        email: data.email,
+        password: data.password,
+        callbackUrl: "/dashboard",
+        redirect: false,
+      });
+
+      if (signInResult?.ok && signInResult.url) {
+        window.location.assign(signInResult.url);
+        return;
+      }
+
+      toast.success("Account created. Please sign in.");
+      router.replace("/login");
       return resData;
     } catch (error) {
       console.error("Registration failed:", error);
+      toast.error("Registration or sign-in failed. Please try again.");
     }
   };
 
   // google signIN
   const googleRegister = async () => {
     try {
-      const result = await signIn("google", {
-        redirect: false,
-      });
-      if (result?.ok) {
-        toast.success("Registration Successful");
-        router.push("/dashboard");
-      } else {
-        toast.error("Google login failed");
-      }
+      await signIn("google", { callbackUrl: "/dashboard" });
     } catch (error) {
       toast.error("Google login error");
       console.error(error);

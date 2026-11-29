@@ -143,8 +143,8 @@ const Navbar = () => {
                 aria-label="Open user profile menu"
                 onKeyDown={(e) => e.key === "Enter" && setIsModalOpen(true)}
               >
-                <Avater
-                  data={currentUser || session?.user}
+                  <Avater
+                  data={currentUser || session?.user?.image}
                   users={currentUser || session?.user}
                 />
               </div>

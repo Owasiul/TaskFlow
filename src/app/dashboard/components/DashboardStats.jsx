@@ -3,9 +3,9 @@ import { Card } from "@heroui/react";
 import { CheckCircle2, Clock } from "lucide-react";
 
 const DashboardStats = ({ tasks = [] }) => {
-  const completedCount = tasks.filter((t) => t.status === "completed").length;
+  const completedCount = tasks.filter((t) => t.status === "done").length;
   const inProgressCount = tasks.filter(
-    (t) => t.status === "in-progress",
+    (t) => t.status === "in_progress",
   ).length;
 
   return (

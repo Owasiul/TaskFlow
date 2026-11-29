@@ -5,42 +5,33 @@ import Image from "next/image";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 const Login = () => {
   const { handleSubmit, register } = useForm();
   const [showPassword, setShowPassword] = useState();
-  const router = useRouter();
   const submitForm = async (data) => {
     try {
       const result = await signIn("credentials", {
         email: data.email,
         password: data.password,
+        callbackUrl: "/dashboard",
         redirect: false,
       });
-      if (result?.ok) {
-        toast.success("Login Success");
-        router.push("/dashboard");
+      if (result?.ok && result.url) {
+        window.location.assign(result.url);
       } else {
-        toast.error("Login failed:", result?.error || "Unknown error");
+        toast.error(result?.error || "Login failed");
       }
     } catch (error) {
-      toast.error("Login error:", error);
+      console.error("Login error:", error);
+      toast.error(error instanceof Error ? error.message : "Login error");
     }
   };
 
   // google signIN
   const googleLogIn = async () => {
     try {
-      const result = await signIn("google", {
-        redirect: false,
-      });
-      if (result?.ok) {
-        toast.success("Login Successful");
-        router.push("/dashboard");
-      } else {
-        toast.error(result?.error || "Google login failed");
-      }
+      await signIn("google", { callbackUrl: "/dashboard" });
     } catch (error) {
       toast.error("Google login error");
       console.error(error);

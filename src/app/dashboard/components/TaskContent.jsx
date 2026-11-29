@@ -1,19 +1,44 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import TaskCard from "./TaskCard/TaskCard";
 import Masonry from "react-masonry-css";
-import Link from "next/link";
 
-const TaskContent = ({ session, tasks = [] }) => {
+const TaskContent = ({
+  projects = [],
+  activeProjectId,
+  onProjectChange,
+  onCreateProject,
+  tasks = [],
+  onCompleteChange,
+}) => {
+  const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
+  const [projectName, setProjectName] = useState("");
+  const [projectDescription, setProjectDescription] = useState("");
+  const [isCreatingProject, setIsCreatingProject] = useState(false);
   const breakpointColumnsObj = {
     default: 3,
     1100: 3,
     700: 2,
     500: 1,
   };
-  const taskCompleted = () =>{
-    
-  }
+
+  const handleProjectSubmit = async (event) => {
+    event.preventDefault();
+    setIsCreatingProject(true);
+    try {
+      const created = await onCreateProject({
+        name: projectName,
+        description: projectDescription,
+      });
+      if (created) {
+        setProjectName("");
+        setProjectDescription("");
+        setIsProjectDialogOpen(false);
+      }
+    } finally {
+      setIsCreatingProject(false);
+    }
+  };
 
   return (
     <div>
@@ -33,9 +58,9 @@ const TaskContent = ({ session, tasks = [] }) => {
         className="flex w-auto -ml-5"
         columnClassName="pl-5 bg-clip-padding flex flex-col gap-5"
       >
-        {tasks &&
-          tasks.map((task) => {
-            return <TaskCard key={task._id} task={task} />;
+        {projects &&
+          projects.map((projectJob) => {
+            return <TaskCard key={projectJob._id} job={projectJob} />;
           })}
       </Masonry>
     </div>
