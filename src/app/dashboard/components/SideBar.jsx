@@ -33,8 +33,12 @@ const SideBar = ({
   setShowTagInput,
   setTagInput,
   tagInput,
+  members = [],
 }) => {
   const [activeItem, setActiveItem] = useState(0);
+  const assignableMembers = members.filter(
+    (member) => member.state === "accepted",
+  );
   const menuItems = [
     { icon: Home, label: "Dashboard", href: "/" },
     { icon: CheckCircle2, label: "Completed", href: "/completed" },
@@ -149,6 +153,29 @@ const SideBar = ({
                                 <option value="high">High</option>
                               </select>
                             </div>
+                          </div>
+
+                          {/* Assignee */}
+                          <div className="flex flex-col gap-2">
+                            <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                              Assignee
+                            </label>
+                            <select
+                              className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                              {...register("assigneeId")}
+                            >
+                              <option value="">Unassigned</option>
+                              {assignableMembers.map((member) => (
+                                <option key={member.userId} value={member.userId}>
+                                  {member.user?.name ||
+                                    member.user?.email ||
+                                    "Project member"}
+                                </option>
+                              ))}
+                            </select>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                              Only accepted project members can be assigned.
+                            </p>
                           </div>
 
                           {/* Cover Photo */}

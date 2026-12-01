@@ -166,6 +166,7 @@ export const NOTIFICATION_TYPES = [
   "task_assigned",
   "task_updated",
   "project_invitation",
+  "comment_added",
 ];
 export const PROJECT_MEMBER_ROLES = ["owner", "admin", "member"];
 export const PROJECT_MEMBER_ASSIGNABLE_ROLES = ["admin", "member"];
@@ -413,4 +414,28 @@ export function validateProjectMemberPatchBody(body) {
       ...(state !== undefined ? { state } : {}),
     },
   };
+}
+
+const COMMENT_MAX_LENGTH = 2000;
+
+// Backend validator for creating a task comment (POST /api/comments).
+export function validateCommentBody(body) {
+  if (!isRecord(body)) {
+    return { ok: false, error: "Request body must be an object" };
+  }
+
+  const taskId = typeof body.taskId === "string" ? body.taskId.trim() : "";
+  if (!isValidObjectIdString(taskId)) {
+    return { ok: false, error: "A valid taskId is required" };
+  }
+
+  const text = typeof body.body === "string" ? body.body.trim() : "";
+  if (!text) {
+    return { ok: false, error: "Comment text is required" };
+  }
+  if (text.length > COMMENT_MAX_LENGTH) {
+    return { ok: false, error: "Comment must be 2000 characters or fewer" };
+  }
+
+  return { ok: true, value: { taskId, body: text } };
 }

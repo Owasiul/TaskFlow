@@ -60,6 +60,18 @@ const Dashboard = () => {
     enabled: !!userID && !!selectedProjectId,
   });
 
+  const { data: members = [] } = useQuery({
+    queryKey: ["projectMembers", selectedProjectId],
+    queryFn: async () => {
+      const response = await fetch(
+        `/api/projectMembers?projectId=${encodeURIComponent(selectedProjectId)}`,
+      );
+      if (!response.ok) return [];
+      return response.json();
+    },
+    enabled: !!userID && !!selectedProjectId,
+  });
+
   const {
     register,
     handleSubmit,
@@ -178,7 +190,7 @@ const Dashboard = () => {
       await queryClient.invalidateQueries({
         queryKey: ["tasks", selectedProjectId],
       });
-      reset({ tags: [] });
+      reset({ tags: [], assigneeId: "" });
       setImagePreview(null);
       setCloudinaryUrl(null);
       setProfileImageFile(null);
@@ -223,6 +235,20 @@ const Dashboard = () => {
     return true;
   };
 
+  const handleUpdateTask = async (taskId, patch) => {
+  const response = await fetch(`/api/tasks/${taskId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(patch),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    toast.error(data?.error || "Failed to update task");
+    return;
+  }
+  await queryClient.invalidateQueries({ queryKey: ["tasks", selectedProjectId] });
+};
+
   return (
     <div className="flex min-h-screen bg-white dark:bg-gray-950">
       {/* Sidebar */}
@@ -263,6 +289,7 @@ const Dashboard = () => {
           setShowTagInput={setShowTagInput}
           setTagInput={setTagInput}
           tagInput={tagInput}
+          members={members}
         />
       </aside>
 
@@ -299,6 +326,7 @@ const Dashboard = () => {
                 onCreateProject={handleCreateProject}
                 tasks={tasks}
                 onCompleteChange={handleTaskComplete}
+                members={members}
               />
             </div>
 

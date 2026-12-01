@@ -116,6 +116,7 @@ export async function DELETE(_request, { params }) {
     }
 
     await tasks.deleteOne({ _id: task._id });
+    await dbConnect("comments").deleteMany({ taskId: task._id });
     await dbConnect("notifications").deleteMany({ taskId: task._id });
     return Response.json({ success: true });
   } catch (error) {

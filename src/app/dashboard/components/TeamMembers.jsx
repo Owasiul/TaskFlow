@@ -196,7 +196,7 @@ const TeamMembers = ({ projects = [], session }) => {
         >
           {projects.map((proj) => (
             <option key={proj._id} value={String(proj._id)}>
-              {proj.title}
+              {proj.name || proj.title || "Untitled Project"}
             </option>
           ))}
         </select>
