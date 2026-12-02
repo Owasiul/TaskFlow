@@ -85,6 +85,8 @@ const Dashboard = () => {
     },
   });
 
+
+// image hosting
   const uploadToCloudinary = async (file) => {
     setUploading(true);
     try {
@@ -162,7 +164,7 @@ const Dashboard = () => {
     return null;
   }
 
-  // add project
+  // add projects task
   const handleAddTask = async (data) => {
     if (!session?.user?._id) {
       toast.warning("Please login first");
@@ -216,6 +218,7 @@ const Dashboard = () => {
     });
   };
 
+  // add create project
   const handleCreateProject = async (projectData) => {
     const response = await fetch("/api/project", {
       method: "POST",

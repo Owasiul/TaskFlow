@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Button, Modal } from "@heroui/react";
 import { Plus } from "lucide-react";
 import TaskCard from "./TaskCard/TaskCard";
-import ProjectCard from "./ProjectCard";
+import ProjectCard from "./projectCard/ProjectCard";
 import Masonry from "react-masonry-css";
 
 const TaskContent = ({

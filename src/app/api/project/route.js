@@ -25,16 +25,14 @@ export async function POST(request) {
     const validation = validateProjectBody(body);
 
     if (!validation.ok) {
-      return Response.json(
-        { error: validation.error },
-        { status: 422 },
-      );
+      return Response.json({ error: validation.error }, { status: 422 });
     }
 
     const now = new Date();
     const newProject = {
       name: validation.value.name,
       description: validation.value.description,
+      status: "open",
       ownerId: user.id,
       createdAt: now,
       updatedAt: now,
@@ -91,10 +89,7 @@ export async function GET() {
     const query =
       memberProjectIds.length > 0
         ? {
-            $or: [
-              { ownerId: user.id },
-              { _id: { $in: memberProjectIds } },
-            ],
+            $or: [{ ownerId: user.id }, { _id: { $in: memberProjectIds } }],
           }
         : { ownerId: user.id };
 
@@ -110,5 +105,25 @@ export async function GET() {
       { error: "Failed to fetch projects" },
       { status: 500 },
     );
+  }
+}
+
+export async function PATCH(request) {
+  try {
+    const user = await getAuthenticatedUser();
+    const projectId = request.body;
+    if (!user) {
+      return Response.json({ error: "Unauthorized" }, { status: 401 });
+    } else if (!projectId) {
+      return Response.json({ error: "project not found" }, { status: 500 });
+    }
+
+    const updateProject = {
+      status: "closed",
+    };
+    return Response.json({ updateProject }, { status: 201 });
+  } catch (error) {
+    console.error("Failed to:", error);
+    return Response.json({ error: "Failed" }, { status: 500 });
   }
 }
